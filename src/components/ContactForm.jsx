@@ -39,30 +39,92 @@ const ContactForm = () => {
     return emailRegex.test(email);
   };
 
+  // Validate phone number format
+  const isValidPhone = (phone) => {
+    // Remove all non-numeric characters for validation
+    const cleaned = phone.replace(/\D/g, '');
+    
+    // Check if phone number has 10 digits (for standard formats)
+    // Also accept international formats with country codes (8-15 digits)
+    if (cleaned.length < 10) {
+      return { valid: false, message: 'Phone number must be at least 10 digits' };
+    }
+    
+    if (cleaned.length > 15) {
+      return { valid: false, message: 'Phone number is too long' };
+    }
+
+    // Additional check: must start with a digit
+    if (!/^[0-9]/.test(phone.trim())) {
+      return { valid: false, message: 'Phone number must start with a digit' };
+    }
+
+    return { valid: true };
+  };
+
+  // Validate name (at least 2 characters, only letters and spaces)
+  const isValidName = (name) => {
+    const trimmedName = name.trim();
+    if (trimmedName.length < 2) {
+      return { valid: false, message: 'Name must be at least 2 characters' };
+    }
+    if (!/^[a-zA-Z\s]+$/.test(trimmedName)) {
+      return { valid: false, message: 'Name can only contain letters and spaces' };
+    }
+    return { valid: true };
+  };
+
+  // Validate message (minimum length)
+  const isValidMessage = (message) => {
+    const trimmedMessage = message.trim();
+    if (trimmedMessage.length < 10) {
+      return { valid: false, message: 'Message must be at least 10 characters' };
+    }
+    if (trimmedMessage.length > 1000) {
+      return { valid: false, message: 'Message is too long (max 1000 characters)' };
+    }
+    return { valid: true };
+  };
+
   // Validate form
   const validateForm = () => {
     const newErrors = {};
 
-    // Check if name is empty
+    // Validate name
     if (!formData.name.trim()) {
       newErrors.name = 'Name is required';
+    } else {
+      const nameValidation = isValidName(formData.name);
+      if (!nameValidation.valid) {
+        newErrors.name = nameValidation.message;
+      }
     }
 
-    // Check if email is empty
+    // Validate email
     if (!formData.email.trim()) {
       newErrors.email = 'Email is required';
     } else if (!isValidEmail(formData.email)) {
-      newErrors.email = 'Please enter a valid email address';
+      newErrors.email = 'Please enter a valid email address (e.g., john@example.com)';
     }
 
-    // Check if phone is empty
+    // Validate phone with comprehensive checks
     if (!formData.phone.trim()) {
       newErrors.phone = 'Phone number is required';
+    } else {
+      const phoneValidation = isValidPhone(formData.phone);
+      if (!phoneValidation.valid) {
+        newErrors.phone = phoneValidation.message;
+      }
     }
 
-    // Check if message is empty
+    // Validate message
     if (!formData.message.trim()) {
       newErrors.message = 'Message is required';
+    } else {
+      const messageValidation = isValidMessage(formData.message);
+      if (!messageValidation.valid) {
+        newErrors.message = messageValidation.message;
+      }
     }
 
     setErrors(newErrors);
@@ -92,6 +154,21 @@ const ContactForm = () => {
       });
 
       if (response.ok) {
+        const responseData = await response.json();
+        
+        // Log submission details to console for checking
+        console.log('✅ FORM SUBMITTED SUCCESSFULLY!');
+        console.log('═══════════════════════════════════════');
+        console.log('📝 Submitted Data:');
+        console.log('   Name:', formData.name);
+        console.log('   Email:', formData.email);
+        console.log('   Phone:', formData.phone);
+        console.log('   Message:', formData.message);
+        console.log('═══════════════════════════════════════');
+        console.log('🎯 Server Response:', responseData);
+        console.log('⏰ Timestamp:', new Date().toLocaleString());
+        console.log('═══════════════════════════════════════\n');
+        
         // Success! Show success message
         setSubmitStatus('success');
         setShowConfetti(true);
@@ -111,11 +188,16 @@ const ContactForm = () => {
         }, 5000);
       } else {
         // Handle error response
+        const errorData = await response.json().catch(() => ({}));
+        console.error('❌ FORM SUBMISSION FAILED');
+        console.error('Status:', response.status, response.statusText);
+        console.error('Error Details:', errorData);
         setSubmitStatus('error');
       }
     } catch (error) {
       // Handle network errors
-      console.error('Error submitting form:', error);
+      console.error('❌ NETWORK ERROR:', error);
+      console.error('Failed to submit form. Please check your connection.');
       setSubmitStatus('error');
     } finally {
       setIsSubmitting(false);
@@ -330,7 +412,7 @@ const ContactForm = () => {
                   className={`input-field transform transition-all duration-300 ${
                     focusedField === 'phone' ? 'scale-105 shadow-lg' : ''
                   } ${errors.phone ? 'border-red-500 focus:border-red-500 focus:ring-red-200 shake' : ''}`}
-                  placeholder="+1 (555) 123-4567"
+                  placeholder="+1 (555) 123-4567 or 1234567890"
                 />
                 {errors.phone && (
                   <p className="mt-1 text-sm text-red-600 flex items-center animate-slide-in-left">

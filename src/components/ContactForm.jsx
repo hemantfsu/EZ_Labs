@@ -79,6 +79,8 @@ const ContactForm = () => {
     setSubmitStatus(null);
 
     try {
+      console.log('Submitting form data:', formData);
+      
       // Make API call
       const response = await fetch('https://vernanbackend.ezlab.in/api/contact-us/', {
         method: 'POST',
@@ -88,7 +90,13 @@ const ContactForm = () => {
         body: JSON.stringify(formData)
       });
 
+      const responseData = await response.json();
+      console.log('API Response:', responseData);
+
       if (response.ok) {
+        console.log('✅ Form submitted successfully!');
+        console.log('Submission ID:', responseData.data?.id);
+        
         // Success! Show success message
         setSubmitStatus('success');
         setShowConfetti(true);
@@ -107,6 +115,7 @@ const ContactForm = () => {
           setShowConfetti(false);
         }, 5000);
       } else {
+        console.error('❌ Form submission failed:', responseData);
         setSubmitStatus('error');
       }
     } catch (error) {
@@ -171,7 +180,7 @@ const ContactForm = () => {
                 </div>
                 <div>
                   <h4 className="font-semibold text-gray-900 mb-1">Email</h4>
-                  <p className="text-gray-600">contact@ezlabs.com</p>
+                  <p className="text-gray-600">contact@ezlabs.in</p>
                 </div>
               </div>
 
@@ -183,7 +192,7 @@ const ContactForm = () => {
                 </div>
                 <div>
                   <h4 className="font-semibold text-gray-900 mb-1">Phone</h4>
-                  <p className="text-gray-600">+1 (555) 123-4567</p>
+                  <p className="text-gray-600">+91 98765 43210</p>
                 </div>
               </div>
 
@@ -196,7 +205,7 @@ const ContactForm = () => {
                 </div>
                 <div>
                   <h4 className="font-semibold text-gray-900 mb-1">Office</h4>
-                  <p className="text-gray-600">123 Innovation Street, Tech City, TC 12345</p>
+                  <p className="text-gray-600">Sector 18, Noida, Uttar Pradesh 201301</p>
                 </div>
               </div>
             </div>
@@ -299,7 +308,7 @@ const ContactForm = () => {
                   className={`input-field transform transition-all duration-300 ${
                     focusedField === 'name' ? 'scale-105 shadow-lg' : ''
                   } ${errors.name ? 'border-red-500 focus:border-red-500 focus:ring-red-200 shake' : ''}`}
-                  placeholder="John Doe"
+                  placeholder="Rahul Sharma"
                 />
                 {errors.name && (
                   <p className="mt-1 text-sm text-red-600 flex items-center animate-slide-in-left">
@@ -335,7 +344,7 @@ const ContactForm = () => {
                   className={`input-field transform transition-all duration-300 ${
                     focusedField === 'email' ? 'scale-105 shadow-lg' : ''
                   } ${errors.email ? 'border-red-500 focus:border-red-500 focus:ring-red-200 shake' : ''}`}
-                  placeholder="john@example.com"
+                  placeholder="rahul@gmail.com"
                 />
                 {errors.email && (
                   <p className="mt-1 text-sm text-red-600 flex items-center animate-slide-in-left">
@@ -371,7 +380,7 @@ const ContactForm = () => {
                   className={`input-field transform transition-all duration-300 ${
                     focusedField === 'phone' ? 'scale-105 shadow-lg' : ''
                   } ${errors.phone ? 'border-red-500 focus:border-red-500 focus:ring-red-200 shake' : ''}`}
-                  placeholder="+1 (555) 123-4567 or 1234567890"
+                  placeholder="9876543210"
                 />
                 {errors.phone && (
                   <p className="mt-1 text-sm text-red-600 flex items-center animate-slide-in-left">
@@ -407,7 +416,7 @@ const ContactForm = () => {
                   className={`input-field resize-none transform transition-all duration-300 ${
                     focusedField === 'message' ? 'scale-105 shadow-lg' : ''
                   } ${errors.message ? 'border-red-500 focus:border-red-500 focus:ring-red-200 shake' : ''}`}
-                  placeholder="Tell us about your project..."
+                  placeholder="I would like to discuss a project..."
                 ></textarea>
                 {errors.message && (
                   <p className="mt-1 text-sm text-red-600 flex items-center animate-slide-in-left">

@@ -186,7 +186,7 @@ const Services = () => {
             >
               {/* 3D Card Container */}
               <div className={`relative bg-white p-8 rounded-3xl border-2 ${service.borderColor} ${service.hoverBorder}
-                            shadow-lg hover:shadow-2xl
+                            shadow-lg hover:shadow-2xl h-full min-h-[420px] flex flex-col
                             transition-all duration-500 cursor-pointer
                             transform-gpu hover:-translate-y-4 hover:scale-105
                             hover:rotate-y-5 preserve-3d`}
@@ -246,12 +246,12 @@ const Services = () => {
                 </h3>
 
                 {/* Description */}
-                <p className="text-gray-600 leading-relaxed mb-6 text-base">
+                <p className="text-gray-600 leading-relaxed mb-6 text-base flex-grow">
                   {service.description}
                 </p>
 
                 {/* Learn More Button */}
-                <div className={`flex items-center justify-between pt-4 border-t-2 
+                <div className={`flex items-center justify-between pt-4 border-t-2 mt-auto
                               ${hoveredCard === index ? service.borderColor : 'border-gray-100'}
                               transition-all duration-300`}>
                   <span className={`font-semibold transition-all duration-300

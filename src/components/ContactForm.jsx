@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 const ContactForm = () => {
   // Form state
@@ -13,6 +13,8 @@ const ContactForm = () => {
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState(null); // 'success' or 'error'
+  const [focusedField, setFocusedField] = useState(null);
+  const [showConfetti, setShowConfetti] = useState(false);
 
   // Handle input changes
   const handleChange = (e) => {
@@ -92,6 +94,7 @@ const ContactForm = () => {
       if (response.ok) {
         // Success! Show success message
         setSubmitStatus('success');
+        setShowConfetti(true);
         
         // Reset form after successful submission
         setFormData({
@@ -101,9 +104,10 @@ const ContactForm = () => {
           message: ''
         });
 
-        // Clear success message after 5 seconds
+        // Clear success message and confetti after 5 seconds
         setTimeout(() => {
           setSubmitStatus(null);
+          setShowConfetti(false);
         }, 5000);
       } else {
         // Handle error response
@@ -119,8 +123,33 @@ const ContactForm = () => {
   };
 
   return (
-    <section id="contact" className="section-padding bg-gradient-to-br from-gray-50 to-blue-50">
-      <div className="container-custom">
+    <section id="contact" className="relative section-padding bg-gradient-to-br from-gray-50 to-blue-50 overflow-hidden">
+      {/* Animated background elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-0 left-0 w-96 h-96 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+        <div className="absolute bottom-0 right-0 w-96 h-96 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+      </div>
+
+      {/* Confetti effect on success */}
+      {showConfetti && (
+        <div className="absolute inset-0 pointer-events-none">
+          {[...Array(50)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute w-2 h-2 rounded-full animate-confetti"
+              style={{
+                left: `${Math.random() * 100}%`,
+                top: '-10px',
+                backgroundColor: ['#3b82f6', '#8b5cf6', '#ec4899', '#10b981', '#f59e0b'][Math.floor(Math.random() * 5)],
+                animationDelay: `${Math.random() * 0.5}s`,
+                animationDuration: `${2 + Math.random() * 2}s`
+              }}
+            />
+          ))}
+        </div>
+      )}
+
+      <div className="relative container-custom">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
           {/* Left side - Contact Info */}
           <div className="space-y-8">
@@ -199,13 +228,24 @@ const ContactForm = () => {
             </div>
           </div>
 
-          {/* Right side - Contact Form */}
-          <div className="bg-white p-8 md:p-10 rounded-2xl shadow-xl">
+          {/* Right side - Contact Form with Glass Effect */}
+          <div className="relative bg-white/80 backdrop-blur-lg p-8 md:p-10 rounded-2xl shadow-2xl border border-white/50">
+            {/* Decorative gradient border */}
+            <div className="absolute -inset-0.5 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl opacity-0 group-hover:opacity-100 transition duration-300 blur -z-10"></div>
+            
             <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Name Field */}
-              <div>
-                <label htmlFor="name" className="block text-sm font-semibold text-gray-700 mb-2">
+              {/* Name Field with Focus Animation */}
+              <div className="relative">
+                <label 
+                  htmlFor="name" 
+                  className={`block text-sm font-semibold mb-2 transition-colors duration-300 ${
+                    focusedField === 'name' ? 'text-blue-600' : 'text-gray-700'
+                  }`}
+                >
                   Your Name *
+                  {focusedField === 'name' && (
+                    <span className="inline-block ml-2 text-blue-500 animate-pulse">✍️</span>
+                  )}
                 </label>
                 <input
                   type="text"
@@ -213,11 +253,15 @@ const ContactForm = () => {
                   name="name"
                   value={formData.name}
                   onChange={handleChange}
-                  className={`input-field ${errors.name ? 'border-red-500 focus:border-red-500 focus:ring-red-200' : ''}`}
+                  onFocus={() => setFocusedField('name')}
+                  onBlur={() => setFocusedField(null)}
+                  className={`input-field transform transition-all duration-300 ${
+                    focusedField === 'name' ? 'scale-105 shadow-lg' : ''
+                  } ${errors.name ? 'border-red-500 focus:border-red-500 focus:ring-red-200 shake' : ''}`}
                   placeholder="John Doe"
                 />
                 {errors.name && (
-                  <p className="mt-1 text-sm text-red-600 flex items-center">
+                  <p className="mt-1 text-sm text-red-600 flex items-center animate-slide-in-left">
                     <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                     </svg>
@@ -227,9 +271,17 @@ const ContactForm = () => {
               </div>
 
               {/* Email Field */}
-              <div>
-                <label htmlFor="email" className="block text-sm font-semibold text-gray-700 mb-2">
+              <div className="relative">
+                <label 
+                  htmlFor="email" 
+                  className={`block text-sm font-semibold mb-2 transition-colors duration-300 ${
+                    focusedField === 'email' ? 'text-blue-600' : 'text-gray-700'
+                  }`}
+                >
                   Email Address *
+                  {focusedField === 'email' && (
+                    <span className="inline-block ml-2 text-blue-500 animate-pulse">📧</span>
+                  )}
                 </label>
                 <input
                   type="email"
@@ -237,11 +289,15 @@ const ContactForm = () => {
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  className={`input-field ${errors.email ? 'border-red-500 focus:border-red-500 focus:ring-red-200' : ''}`}
+                  onFocus={() => setFocusedField('email')}
+                  onBlur={() => setFocusedField(null)}
+                  className={`input-field transform transition-all duration-300 ${
+                    focusedField === 'email' ? 'scale-105 shadow-lg' : ''
+                  } ${errors.email ? 'border-red-500 focus:border-red-500 focus:ring-red-200 shake' : ''}`}
                   placeholder="john@example.com"
                 />
                 {errors.email && (
-                  <p className="mt-1 text-sm text-red-600 flex items-center">
+                  <p className="mt-1 text-sm text-red-600 flex items-center animate-slide-in-left">
                     <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                     </svg>
@@ -251,9 +307,17 @@ const ContactForm = () => {
               </div>
 
               {/* Phone Field */}
-              <div>
-                <label htmlFor="phone" className="block text-sm font-semibold text-gray-700 mb-2">
+              <div className="relative">
+                <label 
+                  htmlFor="phone" 
+                  className={`block text-sm font-semibold mb-2 transition-colors duration-300 ${
+                    focusedField === 'phone' ? 'text-blue-600' : 'text-gray-700'
+                  }`}
+                >
                   Phone Number *
+                  {focusedField === 'phone' && (
+                    <span className="inline-block ml-2 text-blue-500 animate-pulse">📱</span>
+                  )}
                 </label>
                 <input
                   type="tel"
@@ -261,11 +325,15 @@ const ContactForm = () => {
                   name="phone"
                   value={formData.phone}
                   onChange={handleChange}
-                  className={`input-field ${errors.phone ? 'border-red-500 focus:border-red-500 focus:ring-red-200' : ''}`}
+                  onFocus={() => setFocusedField('phone')}
+                  onBlur={() => setFocusedField(null)}
+                  className={`input-field transform transition-all duration-300 ${
+                    focusedField === 'phone' ? 'scale-105 shadow-lg' : ''
+                  } ${errors.phone ? 'border-red-500 focus:border-red-500 focus:ring-red-200 shake' : ''}`}
                   placeholder="+1 (555) 123-4567"
                 />
                 {errors.phone && (
-                  <p className="mt-1 text-sm text-red-600 flex items-center">
+                  <p className="mt-1 text-sm text-red-600 flex items-center animate-slide-in-left">
                     <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                     </svg>
@@ -275,21 +343,33 @@ const ContactForm = () => {
               </div>
 
               {/* Message Field */}
-              <div>
-                <label htmlFor="message" className="block text-sm font-semibold text-gray-700 mb-2">
+              <div className="relative">
+                <label 
+                  htmlFor="message" 
+                  className={`block text-sm font-semibold mb-2 transition-colors duration-300 ${
+                    focusedField === 'message' ? 'text-blue-600' : 'text-gray-700'
+                  }`}
+                >
                   Your Message *
+                  {focusedField === 'message' && (
+                    <span className="inline-block ml-2 text-blue-500 animate-pulse">💬</span>
+                  )}
                 </label>
                 <textarea
                   id="message"
                   name="message"
                   value={formData.message}
                   onChange={handleChange}
+                  onFocus={() => setFocusedField('message')}
+                  onBlur={() => setFocusedField(null)}
                   rows="5"
-                  className={`input-field resize-none ${errors.message ? 'border-red-500 focus:border-red-500 focus:ring-red-200' : ''}`}
+                  className={`input-field resize-none transform transition-all duration-300 ${
+                    focusedField === 'message' ? 'scale-105 shadow-lg' : ''
+                  } ${errors.message ? 'border-red-500 focus:border-red-500 focus:ring-red-200 shake' : ''}`}
                   placeholder="Tell us about your project..."
                 ></textarea>
                 {errors.message && (
-                  <p className="mt-1 text-sm text-red-600 flex items-center">
+                  <p className="mt-1 text-sm text-red-600 flex items-center animate-slide-in-left">
                     <svg className="w-4 h-4 mr-1" fill="currentColor" viewBox="0 0 20 20">
                       <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clipRule="evenodd" />
                     </svg>
@@ -298,41 +378,61 @@ const ContactForm = () => {
                 )}
               </div>
 
-              {/* Submit Button */}
+              {/* Enhanced Submit Button with Gradient */}
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className={`w-full btn-primary flex items-center justify-center space-x-2 ${
-                  isSubmitting ? 'opacity-70 cursor-not-allowed' : ''
+                className={`relative w-full group overflow-hidden rounded-lg font-bold text-lg
+                          transition-all duration-300 ${
+                  isSubmitting 
+                    ? 'opacity-70 cursor-not-allowed bg-gray-400' 
+                    : 'bg-gradient-to-r from-blue-600 via-purple-600 to-blue-600 hover:shadow-2xl transform hover:scale-105 hover:-translate-y-1'
                 }`}
+                style={{ backgroundSize: '200% 100%' }}
               >
-                {isSubmitting ? (
-                  <>
-                    <svg className="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    <span>Sending...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Send Message</span>
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </svg>
-                  </>
+                <span className="relative z-10 flex items-center justify-center space-x-2 px-8 py-4 text-white">
+                  {isSubmitting ? (
+                    <>
+                      <svg className="animate-spin h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                        <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                      </svg>
+                      <span className="text-lg">Sending your message...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="text-lg">Send Message</span>
+                      <svg className="w-6 h-6 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                      </svg>
+                      <span className="text-xl">🚀</span>
+                    </>
+                  )}
+                </span>
+                {!isSubmitting && (
+                  <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white to-transparent opacity-0 group-hover:opacity-20 transform -skew-x-12 group-hover:translate-x-full transition-all duration-700"></div>
                 )}
               </button>
 
-              {/* Success Message */}
+              {/* Enhanced Success Message with Animation */}
               {submitStatus === 'success' && (
-                <div className="bg-green-50 border-2 border-green-500 rounded-lg p-4 flex items-center space-x-3 animate-slide-up">
-                  <svg className="w-6 h-6 text-green-500 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <div>
-                    <p className="font-semibold text-green-800">Form Submitted</p>
-                    <p className="text-sm text-green-700">Thank you! We'll get back to you soon.</p>
+                <div className="relative overflow-hidden bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-500 rounded-xl p-6 animate-bounce-in">
+                  <div className="absolute top-0 right-0 w-32 h-32 bg-green-200 rounded-full filter blur-3xl opacity-30 animate-pulse"></div>
+                  <div className="relative flex items-start space-x-4">
+                    <div className="flex-shrink-0">
+                      <div className="w-12 h-12 bg-gradient-to-br from-green-400 to-emerald-500 rounded-full flex items-center justify-center animate-bounce-in">
+                        <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
+                        </svg>
+                      </div>
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-bold text-xl text-green-800 mb-1 flex items-center gap-2">
+                        Form Submitted Successfully! 
+                        <span className="text-2xl animate-bounce">🎉</span>
+                      </p>
+                      <p className="text-green-700">Thank you! We&apos;ll get back to you soon.</p>
+                    </div>
                   </div>
                 </div>
               )}

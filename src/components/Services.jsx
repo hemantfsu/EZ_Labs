@@ -1,6 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 const Services = () => {
+  const [hoveredCard, setHoveredCard] = useState(null);
+
   const services = [
     {
       icon: (
@@ -9,7 +11,9 @@ const Services = () => {
         </svg>
       ),
       title: 'Web Development',
-      description: 'Building responsive, fast, and scalable web applications using modern frameworks like React, Next.js, and more.'
+      description: 'Building responsive, fast, and scalable web applications using modern frameworks like React, Next.js, and more.',
+      gradient: 'from-blue-500 to-cyan-500',
+      hoverColor: 'group-hover:text-blue-500'
     },
     {
       icon: (
@@ -18,7 +22,9 @@ const Services = () => {
         </svg>
       ),
       title: 'Mobile Apps',
-      description: 'Creating beautiful native and cross-platform mobile applications that users love to engage with.'
+      description: 'Creating beautiful native and cross-platform mobile applications that users love to engage with.',
+      gradient: 'from-purple-500 to-pink-500',
+      hoverColor: 'group-hover:text-purple-500'
     },
     {
       icon: (
@@ -27,7 +33,9 @@ const Services = () => {
         </svg>
       ),
       title: 'UI/UX Design',
-      description: 'Crafting intuitive and visually stunning interfaces that provide exceptional user experiences.'
+      description: 'Crafting intuitive and visually stunning interfaces that provide exceptional user experiences.',
+      gradient: 'from-orange-500 to-red-500',
+      hoverColor: 'group-hover:text-orange-500'
     },
     {
       icon: (
@@ -36,7 +44,9 @@ const Services = () => {
         </svg>
       ),
       title: 'Cloud Solutions',
-      description: 'Deploying and managing scalable cloud infrastructure for reliable and secure applications.'
+      description: 'Deploying and managing scalable cloud infrastructure for reliable and secure applications.',
+      gradient: 'from-teal-500 to-green-500',
+      hoverColor: 'group-hover:text-teal-500'
     },
     {
       icon: (
@@ -45,7 +55,9 @@ const Services = () => {
         </svg>
       ),
       title: 'Data Analytics',
-      description: 'Transforming raw data into actionable insights to drive better business decisions.'
+      description: 'Transforming raw data into actionable insights to drive better business decisions.',
+      gradient: 'from-indigo-500 to-purple-500',
+      hoverColor: 'group-hover:text-indigo-500'
     },
     {
       icon: (
@@ -54,7 +66,9 @@ const Services = () => {
         </svg>
       ),
       title: 'Performance Optimization',
-      description: 'Optimizing applications for speed, efficiency, and better user engagement.'
+      description: 'Optimizing applications for speed, efficiency, and better user engagement.',
+      gradient: 'from-yellow-500 to-orange-500',
+      hoverColor: 'group-hover:text-yellow-600'
     }
   ];
 
@@ -75,38 +89,75 @@ const Services = () => {
           </p>
         </div>
 
-        {/* Services Grid */}
+        {/* Services Grid with Advanced Animations */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {services.map((service, index) => (
             <div
               key={index}
-              className="group bg-white p-8 rounded-xl border-2 border-gray-100 hover:border-blue-500 
-                         transition-all duration-300 hover:shadow-xl hover:-translate-y-2"
+              onMouseEnter={() => setHoveredCard(index)}
+              onMouseLeave={() => setHoveredCard(null)}
+              className="group relative bg-white p-8 rounded-2xl border-2 border-gray-100 
+                         transition-all duration-500 cursor-pointer overflow-hidden
+                         hover:shadow-2xl hover:-translate-y-3 hover:border-transparent"
+              style={{
+                animationDelay: `${index * 100}ms`
+              }}
             >
-              {/* Icon */}
-              <div className="w-16 h-16 bg-blue-100 rounded-lg flex items-center justify-center 
-                            text-blue-600 mb-6 group-hover:bg-blue-600 group-hover:text-white 
-                            transition-all duration-300">
-                {service.icon}
+              {/* Gradient overlay on hover */}
+              <div className={`absolute inset-0 bg-gradient-to-br ${service.gradient} opacity-0 group-hover:opacity-5 transition-opacity duration-500`}></div>
+              
+              {/* Animated border gradient */}
+              <div className={`absolute inset-0 bg-gradient-to-r ${service.gradient} opacity-0 group-hover:opacity-100 transition-opacity duration-500 -z-10 blur-xl`}></div>
+
+              {/* Icon with rotation effect */}
+              <div className={`relative w-16 h-16 bg-gradient-to-br ${service.gradient} rounded-xl flex items-center justify-center 
+                            text-white mb-6 transform group-hover:scale-110 group-hover:rotate-6
+                            transition-all duration-500 shadow-lg group-hover:shadow-2xl`}>
+                <div className="transform group-hover:scale-110 transition-transform duration-300">
+                  {service.icon}
+                </div>
+                {/* Pulse effect */}
+                {hoveredCard === index && (
+                  <div className="absolute inset-0 rounded-xl bg-white animate-ping opacity-25"></div>
+                )}
               </div>
 
-              {/* Title */}
-              <h3 className="text-xl font-bold text-gray-900 mb-3 group-hover:text-blue-600 transition-colors">
+              {/* Title with gradient on hover */}
+              <h3 className={`text-xl font-bold text-gray-900 mb-3 transition-all duration-300 ${service.hoverColor}`}>
                 {service.title}
               </h3>
 
               {/* Description */}
-              <p className="text-gray-600 leading-relaxed">
+              <p className="text-gray-600 leading-relaxed mb-4 group-hover:text-gray-700 transition-colors">
                 {service.description}
               </p>
 
-              {/* Learn More Link */}
-              <div className="mt-6 flex items-center text-blue-600 font-medium 
-                            opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+              {/* Animated "Learn More" Link */}
+              <div className={`flex items-center font-medium transition-all duration-300
+                             ${hoveredCard === index ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'}
+                             bg-gradient-to-r ${service.gradient} bg-clip-text text-transparent`}>
                 <span>Learn more</span>
-                <svg className="w-4 h-4 ml-2 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg 
+                  className={`w-4 h-4 ml-2 transition-transform duration-300 ${hoveredCard === index ? 'translate-x-2' : ''}`}
+                  fill="none" 
+                  stroke="currentColor" 
+                  viewBox="0 0 24 24"
+                  style={{ stroke: 'url(#gradient)' }}
+                >
+                  <defs>
+                    <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#3b82f6" />
+                      <stop offset="100%" stopColor="#8b5cf6" />
+                    </linearGradient>
+                  </defs>
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                 </svg>
+              </div>
+
+              {/* Decorative corner element */}
+              <div className={`absolute top-0 right-0 w-20 h-20 bg-gradient-to-br ${service.gradient} opacity-0 group-hover:opacity-10 
+                             rounded-bl-full transition-all duration-500 transform translate-x-10 -translate-y-10 
+                             group-hover:translate-x-0 group-hover:translate-y-0`}>
               </div>
             </div>
           ))}

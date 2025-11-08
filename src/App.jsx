@@ -1,4 +1,5 @@
 import React from 'react';
+import ScrollProgress from './components/ScrollProgress';
 import Header from './components/Header';
 import Hero from './components/Hero';
 import About from './components/About';
@@ -9,6 +10,9 @@ import Footer from './components/Footer';
 function App() {
   return (
     <div className="min-h-screen bg-white">
+      {/* Scroll Progress Indicator */}
+      <ScrollProgress />
+      
       {/* Navigation */}
       <Header />
       

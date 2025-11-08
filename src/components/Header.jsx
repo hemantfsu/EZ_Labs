@@ -44,11 +44,16 @@ const Header = () => {
             <li key={item.name}>
               <a
                 href={item.href}
-                className={`font-medium transition-colors duration-300 hover:text-blue-600 ${
-                  isScrolled ? 'text-gray-700' : 'text-white hover:text-blue-200'
+                className={`font-medium transition-all duration-300 relative group ${
+                  isScrolled 
+                    ? 'text-gray-700 hover:text-blue-600' 
+                    : 'text-white hover:text-blue-400'
                 }`}
               >
                 {item.name}
+                <span className={`absolute -bottom-1 left-0 w-0 h-0.5 transition-all duration-300 group-hover:w-full ${
+                  isScrolled ? 'bg-blue-600' : 'bg-blue-400'
+                }`}></span>
               </a>
             </li>
           ))}
@@ -57,7 +62,11 @@ const Header = () => {
         {/* Get Started Button - Desktop */}
         <a
           href="#contact"
-          className="hidden md:block btn-primary"
+          className={`hidden md:block px-6 py-2.5 rounded-lg font-semibold transition-all duration-300 transform hover:scale-105 hover:shadow-lg ${
+            isScrolled 
+              ? 'bg-blue-600 text-white hover:bg-blue-700' 
+              : 'bg-white text-blue-600 hover:bg-blue-50'
+          }`}
         >
           Get Started
         </a>

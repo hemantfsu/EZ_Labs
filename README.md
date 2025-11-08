@@ -60,3 +60,4 @@ npm run build
 
 Output in `dist/` folder.
 
+# EZ-Labs-Frontend-Assignment
